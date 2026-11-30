@@ -654,11 +654,11 @@ require('dotenv').config();
                 Cyber: '2.2K CLP',
                 Divino: '2.2K CLP',
                 Cursed: '2.2K CLP',
-                Radioactivo: '2.2K CLP',
-                'Yin Yang': '2.2k',
-                Galaxy: '2.2K CLP',
-                Lava: '2.2K CLP',
-                Candy: '2.2K CLP',
+                Radioactivo: '2.1K CLP',
+                'Yin Yang': '2.1k',
+                Galaxy: '2K CLP',
+                Lava: '1.5K CLP',
+                Candy: '1.5K CLP',
                 Bloodroot: '2.6K CLP'
             }
         },
