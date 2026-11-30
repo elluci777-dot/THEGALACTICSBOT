@@ -1255,53 +1255,44 @@ require('dotenv').config();
         nombre,
         moneda
     ) {
-    
         const claveBrainrot = Object.keys(BRAINROTS).find(
             clave => clave.normalize('NFKC').trim().toLocaleLowerCase('es-CL') ===
                 String(nombre).normalize('NFKC').trim().toLocaleLowerCase('es-CL')
         );
         const brainrot = claveBrainrot ? BRAINROTS[claveBrainrot] : null;
-    
+
+        if (!brainrot) {
+            return new EmbedBuilder()
+                .setColor(0xB30609)
+                .setTitle('Brainrot no encontrado')
+                .setDescription('No se encontraron datos para ese brainrot.');
+        }
+
+        const embed = new EmbedBuilder()
+            .setColor(0xB30609)
+            .setTitle(claveBrainrot)
+            .setFooter({ text: `Moneda: ${moneda}` });
+
         // Mostrar la imagen correspondiente al Brainrot; usar el GIF general solo como respaldo.
         embed.setImage(brainrot.imagen || GIF_NUEVO);
-    
+
         let descripcion = '';
-    
-        for (
-            const variante of VARIANTES
-        ) {
-    
-            let precio =
-                brainrot.valores[variante] ??
-                'NO EXISTE';
-    
-            if (
-                moneda === 'USD'
-            ) {
-    
-                precio =
-                    convertirPrecioUSD(
-                        precio
-                    );
+
+        for (const variante of VARIANTES) {
+            let precio = brainrot.valores[variante] ?? 'NO EXISTE';
+
+            if (moneda === 'USD') {
+                precio = convertirPrecioUSD(precio);
             }
-    
-            const emoji =
-                obtenerEmoji(
-                    variante
-                );
-    
-            descripcion +=
-                `${emoji} **${variante}:** ${precio}\n`;
+
+            const emoji = obtenerEmoji(variante);
+            descripcion += `${emoji} **${variante}:** ${precio}\n`;
         }
-    
-        embed.setDescription(
-            descripcion
-        );
-    
+
+        embed.setDescription(descripcion);
         return embed;
     }
-    
-    
+
     // ============================================================
     // IDS DE CANALES
     // ============================================================
