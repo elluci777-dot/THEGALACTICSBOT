@@ -2880,7 +2880,7 @@ require('dotenv').config();
                     embeds: [new EmbedBuilder()
                         .setColor(0xB30609)
                         .setTitle('Precios de Brainrots')
-                        .setDescription('<*Si hay fallos - Precios muy altos-bajos, comunicarle a Guti o sacar ticket de soporte. \n\nUsa **`/Value_brainrot`** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
+                        .setDescription('> Si hay fallos - Precios muy altos-bajos, comunicarle a Guti o sacar ticket de soporte. \n\nUsa **`/Value_brainrot`** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
                         .setImage(GIF_PRECIOS)
                         .setFooter({ text: 'The Galactics • Sistema de precios' })]
                 });
@@ -3494,7 +3494,7 @@ require('dotenv').config();
                             '**<:middleman:1534930961249341480> Middleman Reseñado:** <@' +
                             objetivo.id +
                             '>\n' +
-                            '**:Gift:1563954296293167195> Calificación:** ' +
+                            '**<a:gift:1563954300382871652> Calificación:** ' +
                             estrellasStr +
                             ' (' +
                             estrellas +
