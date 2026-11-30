@@ -527,20 +527,20 @@ require('dotenv').config();
             valores: {
                 Normal: '400 CLP',
                 Oro: '500 CLP',
-                Diamante: '600 CLP',
-                Rainbow: '1.3K CLP',
-                Eclipse: '2.3K CLP',
-                Crystal: '1.8K - 2K CLP',
-                Phantom: '1.8K - 2K CLP',
-                Cyber: '1.8K CLP',
-                Divino: '1.8K CLP',
-                Cursed: '1.8K CLP',
-                Radioactivo: '1.6K CLP',
-                'Yin Yang': '1.7K CLP',
-                Galaxy: '1.7K CLP',
-                Lava: '1.3K CLP',
-                Candy: '1.3K CLP',
-                Bloodroot: '2.2K CLP'
+                Diamante: '550 CLP',
+                Rainbow: '1k CLP',
+                Eclipse: '1.6k-2k CLP',
+                Crystal: '1.5K CLP',
+                Phantom: '1.5K CLP',
+                Cyber: '1.4K CLP',
+                Divino: '1.4K CLP',
+                Cursed: '1.4K CLP',
+                Radioactivo: '1.4K CLP',
+                'Yin Yang': '1.4K CLP',
+                Galaxy: '1.4K CLP',
+                Lava: '1.2K CLP',
+                Candy: '1.1K CLP',
+                Bloodroot: '1.7K CLP'
             }
         },
     
@@ -548,9 +548,9 @@ require('dotenv').config();
             imagen: 'https://user64388.na.imgto.link/public/20261130/f8a9e4dbb3c97b7ed880e528-cerberus.avif',
     
             valores: {
-                Normal: '1.5K - 1.7K CLP',
-                Oro: '1.8K CLP',
-                Diamante: '2K CLP',
+                Normal: '1.5K CLP',
+                Oro: '1.6K CLP',
+                Diamante: '1.8K CLP',
                 Rainbow: '2.8K - 3K CLP',
                 Eclipse: '4.6K CLP',
                 Crystal: '4.4K CLP',
@@ -572,21 +572,21 @@ require('dotenv').config();
                 'https://user64388.na.imgto.link/public/20261130/c2bca2e70601d103d87a3c09-cookieandmilki.avif',
     
             valores: {
-                Normal: '2K - 2.5K CLP',
-                Oro: '2.5K - 2.6K CLP',
-                Diamante: '2.5K - 2.7K CLP',
-                Rainbow: '3K - 3.5K CLP',
+                Normal: '1.5k CLP',
+                Oro: '1.6k CLP',
+                Diamante: '1.8K CLP',
+                Rainbow: '2.4K CLP',
                 Eclipse: 'NO HAY EXISTENCIAS',
                 Crystal: 'NO HAY EXISTENCIAS',
                 Phantom: 'NO HAY EXISTENCIAS',
                 Cyber: 'NO HAY EXISTENCIAS',
                 Divino: '6K CLP',
                 Cursed: '6K CLP',
-                Radioactivo: '4K CLP',
-                'Yin Yang': '4K CLP',
+                Radioactivo: '3.5K CLP',
+                'Yin Yang': '3.5k CLP',
                 Galaxy: '4K CLP',
-                Lava: '3.7K CLP',
-                Candy: '3.7K CLP',
+                Lava: '3.3K CLP',
+                Candy: '3.3K CLP',
                 Bloodroot: '4.5K CLP'
             }
         },
@@ -596,9 +596,9 @@ require('dotenv').config();
                 'https://user64388.na.imgto.link/public/20261130/14f1795ca2099830353d63ac-dragoncannelloni.avif',
     
             valores: {
-                Normal: '8.3K - 8.7K CLP',
-                Oro: '8.5K - 9K CLP',
-                Diamante: '9.5K - 10K CLP',
+                Normal: '9k',
+                Oro: '9.3k',
+                Diamante: '9.5k',
                 Rainbow: '14K CLP',
                 Eclipse: '19K CLP',
                 Crystal: '18K - 20K CLP',
@@ -644,13 +644,13 @@ require('dotenv').config();
                 'https://user64388.na.imgto.link/public/20261130/6b88024eac4bb4d0f987f3a1-garamaandmadundung.avif',
     
             valores: {
-                Normal: '450 CLP',
+                Normal: '500 CLP',
                 Oro: '550 CLP',
                 Diamante: '600 CLP',
-                Rainbow: '1.5K - 2.4K CLP',
+                Rainbow: '1.5K CLP',
                 Eclipse: '2.5K - 3K CLP',
-                Crystal: '2.2K - 2.6K CLP',
-                Phantom: '2.2K - 2.6K CLP',
+                Crystal: '2.4K - 2.6K CLP',
+                Phantom: '2.2K CLP',
                 Cyber: '2.2K CLP',
                 Divino: '2.2K CLP',
                 Cursed: '2.2K CLP',
@@ -2880,7 +2880,7 @@ require('dotenv').config();
                     embeds: [new EmbedBuilder()
                         .setColor(0xB30609)
                         .setTitle('Precios de Brainrots')
-                        .setDescription('Consulta los precios de cada Brainrot y sus mutaciones en pesos chilenos (CLP) o dólares (USD).\n\nUsa **`/Value_brainrot`** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
+                        .setDescription('<*Si hay fallos - Precios muy altos-bajos, comunicarle a Guti o sacar ticket de soporte. \n\nUsa **`/Value_brainrot`** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
                         .setImage(GIF_PRECIOS)
                         .setFooter({ text: 'The Galactics • Sistema de precios' })]
                 });
