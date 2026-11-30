@@ -2881,9 +2881,24 @@ require('dotenv').config();
     
             if (commandName === 'comandos') {
                 return interaction.reply({
-                    embeds: [new EmbedBuilder().setTitle('Comandos disponibles').setDescription(
-                        '`/value_brainrot` — consulta precios de brainrots en CLP o USD.'
-                    ).setImage(GIF_COMANDOS)]
+                    embeds: [new EmbedBuilder()
+                        .setColor(0xB30609)
+                        .setTitle('Comandos disponibles')
+                        .setDescription(
+                            '`/value_brainrot` — consulta precios de brainrots en CLP o USD.\n`/precios` — muestra el panel de precios de Brainrots.'
+                        )
+                        .setImage(GIF_COMANDOS)]
+                });
+            }
+
+            if (commandName === 'precios') {
+                return interaction.reply({
+                    embeds: [new EmbedBuilder()
+                        .setColor(0xB30609)
+                        .setTitle('Precios de Brainrots')
+                        .setDescription('Consulta los precios de cada Brainrot y sus mutaciones en pesos chilenos (CLP) o dólares (USD).\n\nUsa **/value_brainrot** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
+                        .setImage(GIF_PRECIOS)
+                        .setFooter({ text: 'The Galactics • Sistema de precios' })]
                 });
             }
     
