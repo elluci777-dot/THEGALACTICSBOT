@@ -495,7 +495,7 @@ require('dotenv').config();
             }
         },
     
-        'CAPITANO MOBY': {
+        'Capitano Moby': {
             imagen:
                 'https://cdn.phototourl.com/free/2026-09-18-69e1dfe5-3955-46f2-ad2c-bd5880592e9b.jpg',
     
@@ -1233,8 +1233,11 @@ require('dotenv').config();
         moneda
     ) {
     
-        const brainrot =
-            BRAINROTS[nombre];
+        const claveBrainrot = Object.keys(BRAINROTS).find(
+            clave => clave.normalize('NFKC').trim().toLocaleLowerCase('es-CL') ===
+                String(nombre).normalize('NFKC').trim().toLocaleLowerCase('es-CL')
+        );
+        const brainrot = claveBrainrot ? BRAINROTS[claveBrainrot] : null;
     
         if (!brainrot) {
     
@@ -1676,7 +1679,7 @@ require('dotenv').config();
                 if (!esStaff(member)) return responder({ content: '❌ Solo el staff autorizado puede ver esta ayuda.', ephemeral: esSlash });
                 return responder({ embeds: [new EmbedBuilder().setTitle('Comandos del staff').setDescription('**Moderación**\n`/advertir` `.advertir` — advertencia\n`/sancion` `.sancion` — sanción temporal con confirmación\n`/historial` `.historial` — historial\n`/kick` `.kick` — expulsar\n`/ban` `.ban` — ban con confirmación\n`/timeout` `.timeout` — timeout\n`/quitar_sancion` `.quitar_sancion` — retirar caso\n`/caso` `.caso` — consultar caso\n`/limpiar` `.limpiar` — borrar 1–100 mensajes\n\n**Tickets:** `/panel_middleman`, `/panel_soporte`, `/añadir`, `/force_ticket`, `/registro`, `/reseñar`, `/reseñas`, `/repuntuaciones`').setImage(GIF_COMANDOS)], ephemeral: esSlash });
             }
-            return responder({ embeds: [new EmbedBuilder().setTitle('Comandos generales').setDescription('`/reglas` — consultar reglas\n`/value_brainrot` — consultar precios de Brainrots\n`/spin` — ruleta del perdón\n`/reseñas` — consultar reseñas cuando corresponda\n`/comandos general` — mostrar esta ayuda').setImage(GIF_COMANDOS)], ephemeral: esSlash });
+            return responder({ embeds: [new EmbedBuilder().setTitle('Comandos generales').setDescription('`/reglas` — consultar reglas\n`/Value_brainrot` — consultar precios de Brainrots\n`/spin` — ruleta del perdón\n`/reseñas` — consultar reseñas cuando corresponda\n`/comandos general` — mostrar esta ayuda').setImage(GIF_COMANDOS)], ephemeral: esSlash });
         }
         if (!tienePermisoModeracion(member)) return responder({ content: '❌ No tienes permisos para usar comandos de moderación.', ephemeral: esSlash });
         const motivo = datos.motivo;
@@ -2885,7 +2888,7 @@ require('dotenv').config();
                         .setColor(0xB30609)
                         .setTitle('Comandos disponibles')
                         .setDescription(
-                            '`/value_brainrot` — consulta precios de brainrots en CLP o USD.\n`/precios` — muestra el panel de precios de Brainrots.'
+                            '`/Value_brainrot` — consulta precios de brainrots en CLP o USD.\n`/precios` — muestra el panel de precios de Brainrots.'
                         )
                         .setImage(GIF_COMANDOS)]
                 });
@@ -2896,7 +2899,7 @@ require('dotenv').config();
                     embeds: [new EmbedBuilder()
                         .setColor(0xB30609)
                         .setTitle('Precios de Brainrots')
-                        .setDescription('Consulta los precios de cada Brainrot y sus mutaciones en pesos chilenos (CLP) o dólares (USD).\n\nUsa **/value_brainrot** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
+                        .setDescription('Consulta los precios de cada Brainrot y sus mutaciones en pesos chilenos (CLP) o dólares (USD).\n\nUsa **`/Value_brainrot`** para abrir el menú de consulta y seleccionar la moneda y el Brainrot.')
                         .setImage(GIF_PRECIOS)
                         .setFooter({ text: 'The Galactics • Sistema de precios' })]
                 });
