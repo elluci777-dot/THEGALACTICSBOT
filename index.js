@@ -474,7 +474,7 @@ require('dotenv').config();
     
         'Burguro and Fryuro': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-19-9cdf1fa7-760b-49ce-b716-a5dbbc2c2b56.jpg',
+                'https://user64388.na.img.to.link/public/20261130/ac6c2fc8ca903b1c20a83141-burguro.avif',
     
             valores: {
                 Normal: '800 - 1K CLP',
@@ -498,7 +498,7 @@ require('dotenv').config();
     
         'Capitano Moby': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-18-69e1dfe5-3955-46f2-ad2c-bd5880592e9b.jpg',
+                'https://user64388.na.img.to.link/public/20261130/47a4cea1c2d02e0f72c828e2-capitanomoby.avif',
     
             valores: {
                 Normal: '800 - 1K CLP',
@@ -522,7 +522,7 @@ require('dotenv').config();
     
         'Cash or Card': {
             imagen:
-                'https://cdn.phototourl.com/member/2026-09-19-66017601-5fb4-491d-a6a9-58edbc8987f0.webp',
+                'https://user64388.na.img.to.link/public/20261130/2efc77f1fec0d62a0a343ad2-cashorcard.avif',
     
             valores: {
                 Normal: '400 CLP',
@@ -545,7 +545,7 @@ require('dotenv').config();
         },
     
         'Cerberus': {
-            imagen: null,
+            imagen: 'https://user64388.na.img.to.link/public/20261130/f8a9e4dbb3c97b7ed880e528-cerberus.avif',
     
             valores: {
                 Normal: '1.5K - 1.7K CLP',
@@ -569,7 +569,7 @@ require('dotenv').config();
     
         'Cooki and milki': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-19-37abb7e0-4cc4-4cfc-a4db-5bde0056e850.jpg',
+                'https://user64388.na.img.to.link/public/20261130/c2bca2e70601d103d87a3c09-cookieandmilki.avif',
     
             valores: {
                 Normal: '2K - 2.5K CLP',
@@ -593,7 +593,7 @@ require('dotenv').config();
     
         'Dragon Cannelloni': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-18-20490fbc-3425-4401-8060-f7948eff136c.jpg',
+                'https://user64388.na.img.to.link/public/20261130/14f1795ca2099830353d63ac-dragoncannelloni.avif',
     
             valores: {
                 Normal: '8.3K - 8.7K CLP',
@@ -617,7 +617,7 @@ require('dotenv').config();
     
         'Festive 67': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-19-7cd4e713-1e6c-4b05-8a97-bddf9466f1b0.jpg',
+                'https://user64388.na.img.to.link/public/20261130/4044d9069730f5e183dc28ec-festive67.avif',
     
             valores: {
                 Normal: '800 CLP',
@@ -641,7 +641,7 @@ require('dotenv').config();
     
         'Garama and Madungdung': {
             imagen:
-                'https://cdn.phototourl.com/free/2026-09-18-c964cf36-969a-4f18-a071-88c9213dc519.jpg',
+                'https://user64388.na.img.to.link/public/20261130/6b88024eac4bb4d0f987f3a1-garamaandmadundung.avif',
     
             valores: {
                 Normal: '450 CLP',
@@ -689,7 +689,7 @@ require('dotenv').config();
     };
     
     // Hacker hereda los precios anteriores de Eclipse.
-    // Eclipse pasa a valer lo mismo que Crystal + 50 CLP por cada valor numérico.
+    // Eclipse queda exactamente al mismo precio que Crystal.
     function sumarCLPAlPrecio(texto, incremento = 50) {
         if (typeof texto !== 'string' || /NO EXISTE|NO HAY EXISTENCIAS|Precio no especificado/i.test(texto)) return texto;
         return texto.replace(/(\d+(?:\.\d+)?)(K)?/gi, (_match, numero, sufijo) => {
@@ -706,7 +706,7 @@ require('dotenv').config();
         const precioEclipseAnterior = brainrot.valores.Eclipse ?? 'NO EXISTE';
         const precioCrystal = brainrot.valores.Crystal ?? 'NO EXISTE';
         brainrot.valores.Hacker = precioEclipseAnterior;
-        brainrot.valores.Eclipse = sumarCLPAlPrecio(precioCrystal, 50);
+        brainrot.valores.Eclipse = precioCrystal;
     }
 
     // ============================================================
@@ -1262,41 +1262,8 @@ require('dotenv').config();
         );
         const brainrot = claveBrainrot ? BRAINROTS[claveBrainrot] : null;
     
-        if (!brainrot) {
-    
-            return new EmbedBuilder()
-                .setTitle(
-                    'Brainrot no encontrado'
-                )
-                .setDescription(
-                    'No se encontraron datos para ese brainrot.'
-                );
-        }
-    
-        const embed =
-            new EmbedBuilder()
-                .setTitle(
-                    nombre
-                )
-                .setFooter({
-                    text:
-                        `Moneda: ${moneda}`
-                });
-    
-        if (
-            nombre === 'Cerberus'
-        ) {
-    
-            embed.setImage(
-                'attachment://cerberus.png'
-            );
-    
-        } else {
-            // Las imágenes principales se muestran grandes; si falta una URL, se usa el GIF general como respaldo.
-            embed.setImage(
-                brainrot.imagen || GIF_NUEVO
-            );
-        }
+        // Mostrar la imagen correspondiente al Brainrot; usar el GIF general solo como respaldo.
+        embed.setImage(brainrot.imagen || GIF_NUEVO);
     
         let descripcion = '';
     
