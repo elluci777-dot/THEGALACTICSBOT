@@ -29,6 +29,7 @@ require('dotenv').config();
     const GIF_NUEVO = 'https://cdn.discordapp.com/attachments/1525702007288102933/1568700771493478480/In_the_tropical_beach_scene_dc4134d8_1_1_1.gif';
     const GIF_REGLAS = GIF_NUEVO;
     const GIF_COMANDOS = GIF_NUEVO;
+    const GIF_PRECIOS = 'https://www.image2url.com/r2/default/gifs/1796070393190-8bf96683-4f64-4c11-b5b9-4c77a05c8cb9.gif';
     const GIF_PANEL_MIDDLEMAN = 'https://cdn.discordapp.com/attachments/1535379520620593243/1568441259817697320/standard.gif';
     const GIF_PANEL_SOPORTE = 'https://cdn.discordapp.com/attachments/1561573847399014491/1568444617999786107/standard_1.gif';
     const CERBERUS_PATH = path.join(__dirname, 'cerberus.png');
@@ -2566,6 +2567,10 @@ require('dotenv').config();
                 {
                     name: 'value_brainrot',
                     description: 'Consulta el valor de los brainrots.'
+                },
+                {
+                    name: 'precios',
+                    description: 'Muestra el panel de precios de Brainrots.'
                 },
                 {
                     name: 'reglas',
