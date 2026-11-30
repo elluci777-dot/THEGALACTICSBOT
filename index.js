@@ -452,6 +452,7 @@ require('dotenv').config();
         Diamante: '1550522010730365029',
         Rainbow: '1550521972461670490',
         Eclipse: '1556077350767173692',
+        Hacker: '1577054957323030729',
         Crystal: '1550521934612009131',
         Phantom: '1550521898016964670',
         Cyber: '1550521857449656430',
@@ -687,6 +688,27 @@ require('dotenv').config();
         }
     };
     
+    // Hacker hereda los precios anteriores de Eclipse.
+    // Eclipse pasa a valer lo mismo que Crystal + 50 CLP por cada valor numérico.
+    function sumarCLPAlPrecio(texto, incremento = 50) {
+        if (typeof texto !== 'string' || /NO EXISTE|NO HAY EXISTENCIAS|Precio no especificado/i.test(texto)) return texto;
+        return texto.replace(/(\d+(?:\.\d+)?)(K)?/gi, (_match, numero, sufijo) => {
+            const valor = Number(numero) * (sufijo ? 1000 : 1) + incremento;
+            if (valor >= 1000) {
+                const miles = valor / 1000;
+                return (Number.isInteger(miles) ? String(miles) : miles.toFixed(2).replace(/0+$/, '').replace(/\.$/, '')) + 'K';
+            }
+            return String(valor);
+        });
+    }
+
+    for (const brainrot of Object.values(BRAINROTS)) {
+        const precioEclipseAnterior = brainrot.valores.Eclipse ?? 'NO EXISTE';
+        const precioCrystal = brainrot.valores.Crystal ?? 'NO EXISTE';
+        brainrot.valores.Hacker = precioEclipseAnterior;
+        brainrot.valores.Eclipse = sumarCLPAlPrecio(precioCrystal, 50);
+    }
+
     // ============================================================
     // ORDEN DE BRAINROTS
     // ============================================================
@@ -713,6 +735,7 @@ require('dotenv').config();
         'Diamante',
         'Rainbow',
         'Eclipse',
+        'Hacker',
         'Crystal',
         'Phantom',
         'Cyber',
