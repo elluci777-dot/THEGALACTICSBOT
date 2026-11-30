@@ -474,7 +474,7 @@ require('dotenv').config();
     
         'Burguro and Fryuro': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/ac6c2fc8ca903b1c20a83141-burguro.avif',
+                'https://user64388.na.imgto.link/public/20261130/ac6c2fc8ca903b1c20a83141-burguro.avif',
     
             valores: {
                 Normal: '800 - 1K CLP',
@@ -498,7 +498,7 @@ require('dotenv').config();
     
         'Capitano Moby': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/47a4cea1c2d02e0f72c828e2-capitanomoby.avif',
+                'https://user64388.na.imgto.link/public/20261130/47a4cea1c2d02e0f72c828e2-capitanomoby.avif',
     
             valores: {
                 Normal: '800 - 1K CLP',
@@ -522,7 +522,7 @@ require('dotenv').config();
     
         'Cash or Card': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/2efc77f1fec0d62a0a343ad2-cashorcard.avif',
+                'https://user64388.na.imgto.link/public/20261130/2efc77f1fec0d62a0a343ad2-cashorcard.avif',
     
             valores: {
                 Normal: '400 CLP',
@@ -545,7 +545,7 @@ require('dotenv').config();
         },
     
         'Cerberus': {
-            imagen: 'https://user64388.na.img.to.link/public/20261130/f8a9e4dbb3c97b7ed880e528-cerberus.avif',
+            imagen: 'https://user64388.na.imgto.link/public/20261130/f8a9e4dbb3c97b7ed880e528-cerberus.avif',
     
             valores: {
                 Normal: '1.5K - 1.7K CLP',
@@ -569,7 +569,7 @@ require('dotenv').config();
     
         'Cooki and milki': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/c2bca2e70601d103d87a3c09-cookieandmilki.avif',
+                'https://user64388.na.imgto.link/public/20261130/c2bca2e70601d103d87a3c09-cookieandmilki.avif',
     
             valores: {
                 Normal: '2K - 2.5K CLP',
@@ -593,7 +593,7 @@ require('dotenv').config();
     
         'Dragon Cannelloni': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/14f1795ca2099830353d63ac-dragoncannelloni.avif',
+                'https://user64388.na.imgto.link/public/20261130/14f1795ca2099830353d63ac-dragoncannelloni.avif',
     
             valores: {
                 Normal: '8.3K - 8.7K CLP',
@@ -617,7 +617,7 @@ require('dotenv').config();
     
         'Festive 67': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/4044d9069730f5e183dc28ec-festive67.avif',
+                'https://user64388.na.imgto.link/public/20261130/4044d9069730f5e183dc28ec-festive67.avif',
     
             valores: {
                 Normal: '800 CLP',
@@ -641,7 +641,7 @@ require('dotenv').config();
     
         'Garama and Madungdung': {
             imagen:
-                'https://user64388.na.img.to.link/public/20261130/6b88024eac4bb4d0f987f3a1-garamaandmadundung.avif',
+                'https://user64388.na.imgto.link/public/20261130/6b88024eac4bb4d0f987f3a1-garamaandmadundung.avif',
     
             valores: {
                 Normal: '450 CLP',
