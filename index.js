@@ -1332,6 +1332,29 @@ require('dotenv').config();
     const resenasBD = new Map();
     const ticketsReclamadosBD = new Map();
 
+    const ticketsStaffReclamadosBD = new Map();
+    const ARCHIVO_TICKETS_STAFF_RECLAMADOS = path.join(__dirname, 'tickets_staff_reclamados.json');
+
+    function cargarTicketsStaffReclamados() {
+        try {
+            if (!fs.existsSync(ARCHIVO_TICKETS_STAFF_RECLAMADOS)) return;
+            const guardados = JSON.parse(fs.readFileSync(ARCHIVO_TICKETS_STAFF_RECLAMADOS, 'utf8') || '{}');
+            for (const [usuarioId, cantidad] of Object.entries(guardados)) {
+                ticketsStaffReclamadosBD.set(usuarioId, Math.max(0, Number(cantidad) || 0));
+            }
+            console.log('✅ Estadísticas de tickets Staff cargadas.');
+        } catch (error) {
+            console.error('❌ No se pudieron cargar las estadísticas de tickets Staff:', error);
+        }
+    }
+
+    function guardarTicketsStaffReclamados() {
+        fs.writeFileSync(ARCHIVO_TICKETS_STAFF_RECLAMADOS, JSON.stringify(Object.fromEntries(ticketsStaffReclamadosBD.entries()), null, 2), 'utf8');
+    }
+
+    cargarTicketsStaffReclamados();
+
+
     // Contador histórico de tickets Middleman reclamados por usuario.
     const ARCHIVO_TICKETS_RECLAMADOS = path.join(__dirname, 'tickets_reclamados.json');
 
@@ -2455,6 +2478,25 @@ require('dotenv').config();
         try {
     
             await client.application.commands.set([
+                {
+                    name: 'ver',
+                    description: 'Consultar estadísticas de tickets',
+                    options: [
+                        {
+                            type: ApplicationCommandOptionType.SubcommandGroup,
+                            name: 'tickets',
+                            description: 'Estadísticas de tickets reclamados',
+                            options: [
+                                {
+                                    type: ApplicationCommandOptionType.Subcommand,
+                                    name: 'reclamados',
+                                    description: 'Ver tickets Staff y Middleman reclamados'
+                                }
+                            ]
+                        }
+                    ]
+                },
+
     
                 {
                     name: 'panel_middleman',
@@ -2677,6 +2719,17 @@ require('dotenv').config();
         if (interaction.isChatInputCommand()) {
     
             const commandName = interaction.commandName;
+            if (commandName === 'ver' && interaction.options.getSubcommandGroup(false) === 'tickets' && interaction.options.getSubcommand(false) === 'reclamados') {
+                const esStaff = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+                    ROLES_STAFF_IDS.some(id => interaction.member?.roles?.cache?.has(id));
+                if (!esStaff) return interaction.reply({ content: '❌ No tienes permiso para consultar estas estadísticas.', ephemeral: true });
+                const fila = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setCustomId('ver_tickets_staff').setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY),
+                    new ButtonBuilder().setCustomId('ver_tickets_mm').setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
+                );
+                return interaction.reply({ content: 'Selecciona las estadísticas que deseas consultar:', components: [fila], ephemeral: true });
+            }
+
             tgManagerCommandUsage[commandName] = (tgManagerCommandUsage[commandName] || 0) + 1;
             if (commandName === 'crear' && interaction.options.getSubcommand() === 'codigo') {
                 const cantidad = interaction.options.getInteger('cantidad_palabras', true);
@@ -2773,6 +2826,25 @@ require('dotenv').config();
             const channel = interaction.channel;
             const user = interaction.user;
             const member = interaction.member;
+
+            if (customId === 'ver_tickets_staff' || customId === 'ver_tickets_mm') {
+                const autorizado = member?.permissions?.has(PermissionFlagsBits.Administrator) ||
+                    ROLES_STAFF_IDS.some(id => member?.roles?.cache?.has(id));
+                if (!autorizado) return interaction.reply({ content: '❌ No tienes permiso para consultar estas estadísticas.', ephemeral: true });
+                const esStaff = customId === 'ver_tickets_staff';
+                const datos = esStaff ? ticketsStaffReclamadosBD : ticketsReclamadosBD;
+                const titulo = esStaff ? 'Tickets Staff reclamados' : 'Tickets Middleman reclamados';
+                const lineas = [...datos.entries()]
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 20)
+                    .map(([id, cantidad], i) => `**${i + 1}.** <@${id}> — **${cantidad}** tickets`);
+                const volver = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setCustomId('ver_tickets_staff').setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY),
+                    new ButtonBuilder().setCustomId('ver_tickets_mm').setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
+                );
+                return interaction.update({ content: `📊 **${titulo}**\\n\\n${lineas.length ? lineas.join('\\n') : 'Todavía no hay estadísticas registradas.'}`, components: [volver] });
+            }
+
     
     
             const guild = interaction.guild;
@@ -4759,6 +4831,16 @@ require('dotenv').config();
     
                     }
     
+                    if (esTicketSoporte) {
+                        ticketsStaffReclamadosBD.set(user.id, (ticketsStaffReclamadosBD.get(user.id) || 0) + 1);
+                        try {
+                            guardarTicketsStaffReclamados();
+                        } catch (error) {
+                            ticketsStaffReclamadosBD.set(user.id, Math.max(0, (ticketsStaffReclamadosBD.get(user.id) || 1) - 1));
+                            console.error('❌ No se pudo guardar el contador de tickets Staff:', error);
+                        }
+                    }
+
                     // Registrar una sola vez cada ticket Middleman reclamado por un usuario con rol Middleman.
                     if (datos.tipo === 'middleman' && esMiddleman) {
                         ticketsReclamadosBD.set(user.id, (ticketsReclamadosBD.get(user.id) || 0) + 1);
