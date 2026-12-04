@@ -2731,12 +2731,11 @@ require('dotenv').config();
                 const objetivo = interaction.options.getUser('usuario', true);
                 const esStaff = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
                     ROLES_STAFF_IDS.some(id => interaction.member?.roles?.cache?.has(id));
-                const botones = [];
+                const botones = [
+                    new ButtonBuilder().setCustomId('ver_tickets_mm:' + objetivo.id).setLabel('Tickets MM').setStyle(BTN_STYLE.PRIMARY)
+                ];
                 if (esStaff) botones.push(
-                    new ButtonBuilder().setCustomId('ver_tickets_staff:' + objetivo.id).setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY)
-                );
-                botones.push(
-                    new ButtonBuilder().setCustomId('ver_tickets_mm:' + objetivo.id).setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
+                    new ButtonBuilder().setCustomId('ver_tickets_staff:' + objetivo.id).setLabel('Tickets Staff').setStyle(BTN_STYLE.SECONDARY)
                 );
                 const fila = new ActionRowBuilder().addComponents(...botones);
                 return interaction.reply({
