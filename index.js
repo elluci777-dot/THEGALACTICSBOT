@@ -2490,7 +2490,15 @@ require('dotenv').config();
                                 {
                                     type: ApplicationCommandOptionType.Subcommand,
                                     name: 'reclamados',
-                                    description: 'Ver tickets Staff y Middleman reclamados'
+                                    description: 'Ver tickets reclamados de un usuario',
+                                    options: [
+                                        {
+                                            name: 'usuario',
+                                            description: 'Usuario del que quieres consultar los tickets',
+                                            type: ApplicationCommandOptionType.User,
+                                            required: true
+                                        }
+                                    ]
                                 }
                             ]
                         }
@@ -2720,14 +2728,22 @@ require('dotenv').config();
     
             const commandName = interaction.commandName;
             if (commandName === 'ver' && interaction.options.getSubcommandGroup(false) === 'tickets' && interaction.options.getSubcommand(false) === 'reclamados') {
+                const objetivo = interaction.options.getUser('usuario', true);
                 const esStaff = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
                     ROLES_STAFF_IDS.some(id => interaction.member?.roles?.cache?.has(id));
-                if (!esStaff) return interaction.reply({ content: '❌ No tienes permiso para consultar estas estadísticas.', ephemeral: true });
-                const fila = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId('ver_tickets_staff').setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY),
-                    new ButtonBuilder().setCustomId('ver_tickets_mm').setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
+                const botones = [];
+                if (esStaff) botones.push(
+                    new ButtonBuilder().setCustomId('ver_tickets_staff:' + objetivo.id).setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY)
                 );
-                return interaction.reply({ content: 'Selecciona las estadísticas que deseas consultar:', components: [fila], ephemeral: true });
+                botones.push(
+                    new ButtonBuilder().setCustomId('ver_tickets_mm:' + objetivo.id).setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
+                );
+                const fila = new ActionRowBuilder().addComponents(...botones);
+                return interaction.reply({
+                    content: 'Estadísticas de tickets de <@' + objetivo.id + '>. Selecciona qué quieres consultar:',
+                    components: [fila],
+                    ephemeral: true
+                });
             }
 
             tgManagerCommandUsage[commandName] = (tgManagerCommandUsage[commandName] || 0) + 1;
@@ -2827,22 +2843,20 @@ require('dotenv').config();
             const user = interaction.user;
             const member = interaction.member;
 
-            if (customId === 'ver_tickets_staff' || customId === 'ver_tickets_mm') {
-                const autorizado = member?.permissions?.has(PermissionFlagsBits.Administrator) ||
+            if (customId.startsWith('ver_tickets_staff:') || customId.startsWith('ver_tickets_mm:')) {
+                const [tipo, objetivoId] = customId.split(':');
+                const esStaffAutorizado = member?.permissions?.has(PermissionFlagsBits.Administrator) ||
                     ROLES_STAFF_IDS.some(id => member?.roles?.cache?.has(id));
-                if (!autorizado) return interaction.reply({ content: '❌ No tienes permiso para consultar estas estadísticas.', ephemeral: true });
-                const esStaff = customId === 'ver_tickets_staff';
-                const datos = esStaff ? ticketsStaffReclamadosBD : ticketsReclamadosBD;
-                const titulo = esStaff ? 'Tickets Staff reclamados' : 'Tickets Middleman reclamados';
-                const lineas = [...datos.entries()]
-                    .sort((a, b) => b[1] - a[1])
-                    .slice(0, 20)
-                    .map(([id, cantidad], i) => `**${i + 1}.** <@${id}> — **${cantidad}** tickets`);
-                const volver = new ActionRowBuilder().addComponents(
-                    new ButtonBuilder().setCustomId('ver_tickets_staff').setLabel('Tickets Staff').setStyle(BTN_STYLE.PRIMARY),
-                    new ButtonBuilder().setCustomId('ver_tickets_mm').setLabel('Tickets MM').setStyle(BTN_STYLE.SECONDARY)
-                );
-                return interaction.update({ content: `📊 **${titulo}**\\n\\n${lineas.length ? lineas.join('\\n') : 'Todavía no hay estadísticas registradas.'}`, components: [volver] });
+                if (tipo === 'ver_tickets_staff' && !esStaffAutorizado) {
+                    return interaction.reply({ content: '❌ Solo el Staff autorizado puede consultar los tickets reclamados por Staff.', ephemeral: true });
+                }
+                const datos = tipo === 'ver_tickets_staff' ? ticketsStaffReclamadosBD : ticketsReclamadosBD;
+                const titulo = tipo === 'ver_tickets_staff' ? 'Tickets Staff reclamados' : 'Tickets Middleman reclamados';
+                const cantidad = datos.get(objetivoId) || 0;
+                return interaction.update({
+                    content: `📊 **${titulo}** de <@${objetivoId}>: **${cantidad}** tickets reclamados.`,
+                    components: []
+                });
             }
 
     
