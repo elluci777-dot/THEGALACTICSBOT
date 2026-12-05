@@ -2720,6 +2720,8 @@ require('dotenv').config();
     
     client.on('interactionCreate', async function(interaction) {
         try {
+            // Disponible para cualquier rama de la interacción; en slash será una cadena vacía.
+            const customId = interaction.customId || '';
     
         // ========================================================
         // COMANDOS SLASH
