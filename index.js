@@ -2843,22 +2843,6 @@ require('dotenv').config();
             const user = interaction.user;
             const member = interaction.member;
 
-            if (customId.startsWith('ver_tickets_staff:') || customId.startsWith('ver_tickets_mm:')) {
-                const [tipo, objetivoId] = customId.split(':');
-                const esStaffAutorizado = member?.permissions?.has(PermissionFlagsBits.Administrator) ||
-                    ROLES_STAFF_IDS.some(id => member?.roles?.cache?.has(id));
-                if (tipo === 'ver_tickets_staff' && !esStaffAutorizado) {
-                    return interaction.reply({ content: '❌ Solo el Staff autorizado puede consultar los tickets reclamados por Staff.', ephemeral: true });
-                }
-                const datos = tipo === 'ver_tickets_staff' ? ticketsStaffReclamadosBD : ticketsReclamadosBD;
-                const titulo = tipo === 'ver_tickets_staff' ? 'Tickets Staff reclamados' : 'Tickets Middleman reclamados';
-                const cantidad = datos.get(objetivoId) || 0;
-                return interaction.update({
-                    content: `📊 **${titulo}** de <@${objetivoId}>: **${cantidad}** tickets reclamados.`,
-                    components: []
-                });
-            }
-
     
     
             const guild = interaction.guild;
@@ -3938,6 +3922,22 @@ require('dotenv').config();
             const user = interaction.user;
             const channel = interaction.channel;
             const member = interaction.member;
+
+            if (customId.startsWith('ver_tickets_staff:') || customId.startsWith('ver_tickets_mm:')) {
+                const [tipo, objetivoId] = customId.split(':');
+                const esStaffAutorizado = member?.permissions?.has(PermissionFlagsBits.Administrator) ||
+                    ROLES_STAFF_IDS.some(id => member?.roles?.cache?.has(id));
+                if (tipo === 'ver_tickets_staff' && !esStaffAutorizado) {
+                    return interaction.reply({ content: '❌ Solo el Staff autorizado puede consultar los tickets reclamados por Staff.', ephemeral: true });
+                }
+                const datos = tipo === 'ver_tickets_staff' ? ticketsStaffReclamadosBD : ticketsReclamadosBD;
+                const titulo = tipo === 'ver_tickets_staff' ? 'Tickets Staff reclamados' : 'Tickets Middleman reclamados';
+                const cantidad = datos.get(objetivoId) || 0;
+                return interaction.update({
+                    content: `📊 **${titulo}** de <@${objetivoId}>: **${cantidad}** tickets reclamados.`,
+                    components: []
+                });
+            }
     
             if (customId.startsWith('codigo:cancelar:')) {
                 const codigoId = customId.split(':')[2];
