@@ -2719,6 +2719,7 @@ require('dotenv').config();
     // ============================================================
     
     client.on('interactionCreate', async function(interaction) {
+        try {
     
         // ========================================================
         // COMANDOS SLASH
@@ -5203,6 +5204,24 @@ require('dotenv').config();
                     },
                     5000
                 );
+            }
+        }
+        } catch (error) {
+            console.error('❌ Error no controlado en interactionCreate:', error);
+            try {
+                if (!interaction.replied && !interaction.deferred) {
+                    await interaction.reply({
+                        content: '❌ Ocurrió un error al procesar esta acción. El error quedó registrado para diagnóstico.',
+                        ephemeral: true
+                    });
+                } else if (interaction.deferred || interaction.replied) {
+                    await interaction.followUp({
+                        content: '❌ Ocurrió un error al procesar esta acción. El error quedó registrado para diagnóstico.',
+                        ephemeral: true
+                    });
+                }
+            } catch (replyError) {
+                console.error('❌ No se pudo responder a la interacción fallida:', replyError);
             }
         }
     });
