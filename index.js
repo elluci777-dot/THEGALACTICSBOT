@@ -2462,19 +2462,8 @@ require('dotenv').config();
     
         console.log('✅ Bot conectado como: ' + client.user.tag);
     
-    await enviarHeartbeat();
-    setInterval(enviarHeartbeat, 30000);
-    
-        // Sincronización del panel: acciones cada 5 s, configuración cada 15 s y telemetría cada 60 s.
-        setInterval(() => tgManagerPollActions().catch(error => tgManagerLog(error.message, 'error')), 5000);
-        setInterval(() => tgManagerApplyConfig().catch(error => tgManagerLog(error.message, 'error')), 15000);
-        setInterval(() => tgManagerSendTelemetry().catch(error => tgManagerLog(error.message, 'error')), 60000);
-        setTimeout(() => {
-            tgManagerApplyConfig().catch(error => tgManagerLog(error.message, 'error'));
-            tgManagerSendTelemetry().catch(error => tgManagerLog(error.message, 'error'));
-        }, 3000);
-    
-    
+        // Conexión con The Galactics Bot Manager eliminada (ya no se usa).
+
         try {
     
             await client.application.commands.set([
@@ -2748,7 +2737,6 @@ require('dotenv').config();
                 });
             }
 
-            tgManagerCommandUsage[commandName] = (tgManagerCommandUsage[commandName] || 0) + 1;
             if (commandName === 'crear' && interaction.options.getSubcommand() === 'codigo') {
                 const cantidad = interaction.options.getInteger('cantidad_palabras', true);
                 const canalDestino = interaction.channel;
