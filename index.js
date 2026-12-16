@@ -2734,72 +2734,6 @@ require('dotenv').config();
     
             const commandName = interaction.commandName;
 
-            if (commandName === 'ppp') {
-                if (!esStaff(member)) {
-                    return interaction.reply({ content: '❌ Solo el Staff puede utilizar este comando.', ephemeral: true });
-                }
-
-                const objetivo = options.getUser('usuario', true);
-                const tipoSolicitado = options.getString('tipo', true);
-                const detallesPPP = {
-                    soporte: { nombre: 'soporte', emoji: '🎫', titulo: 'Ticket de SOPORTE', color: 0xE74C3C },
-                    pregunta: { nombre: 'pregunta', emoji: '❓', titulo: 'Ticket de PREGUNTA', color: 0x3498DB },
-                    ayuda: { nombre: 'ayuda', emoji: '⚠️', titulo: 'Ticket de AYUDA', color: 0x2ECC71 },
-                    reportar: { nombre: 'reportar', emoji: '🚨', titulo: 'Ticket de REPORTE', color: 0x95A5A6 }
-                };
-                const infoPPP = detallesPPP[tipoSolicitado];
-                if (!infoPPP) return interaction.reply({ content: '❌ Tipo de ticket no válido.', ephemeral: true });
-
-                await interaction.deferReply({ ephemeral: true });
-                try {
-                    const nombreCanal = 'ticket-' + infoPPP.nombre + '-' + contadorSoporte++;
-                    const permissionOverwrites = [
-                        { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
-                        { id: objetivo.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles] },
-                        { id: ROLE_MIDDLEMAN_ID, deny: [PermissionFlagsBits.ViewChannel] }
-                    ];
-                    ROLES_SOPORTE_IDS.forEach(rolId => permissionOverwrites.push({
-                        id: rolId,
-                        allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles]
-                    }));
-
-                    const ticketChannel = await guild.channels.create({
-                        name: nombreCanal,
-                        type: 0,
-                        permissionOverwrites
-                    });
-                    ticketsBD.set(ticketChannel.id, {
-                        tipo: infoPPP.nombre,
-                        creador: objetivo,
-                        reclamadoPor: null,
-                        fechaApertura: new Date(),
-                        resenaHecha: true,
-                        abiertoPor: user
-                    });
-
-                    const filaBotonesTicket = new ActionRowBuilder().addComponents(
-                        new ButtonBuilder().setCustomId('btn_reclamar').setLabel('Reclamar Ticket').setEmoji('📜').setStyle(BTN_STYLE.SECONDARY),
-                        new ButtonBuilder().setCustomId('btn_cerrar').setLabel('Cerrar Ticket').setEmoji('🔒').setStyle(BTN_STYLE.DANGER)
-                    );
-                    const embedBienvenida = new EmbedBuilder()
-                        .setTitle(infoPPP.emoji + ' ' + infoPPP.titulo)
-                        .setColor(0xB30609)
-                        .setDescription('<@' + objetivo.id + '> abrió un ticket para **' + infoPPP.nombre + '**. Un miembro del staff te atenderá en breve.')
-                        .setFooter({ text: 'Sistema de Soporte' })
-                        .setTimestamp();
-                    const mencionesRoles = ROLES_SOPORTE_IDS.map(id => '<@&' + id + '>').join(' ');
-                    await ticketChannel.send({
-                        content: '<@' + objetivo.id + '> ' + mencionesRoles,
-                        embeds: [embedBienvenida],
-                        components: [filaBotonesTicket]
-                    });
-                    return interaction.editReply({ content: '✅ Ticket de ' + infoPPP.nombre + ' creado en: <#' + ticketChannel.id + '>' });
-                } catch (error) {
-                    console.error('Error en /ppp:', error);
-                    return interaction.editReply({ content: '❌ No se pudo crear el ticket. Revisa los permisos del bot y los registros.' });
-                }
-            }
-
             if (commandName === 'ver' && interaction.options.getSubcommandGroup(false) === 'tickets' && interaction.options.getSubcommand(false) === 'reclamados') {
                 const objetivo = interaction.options.getUser('usuario', true);
                 const esStaff = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
@@ -2917,6 +2851,72 @@ require('dotenv').config();
     
     
             const guild = interaction.guild;
+
+            if (commandName === 'ppp') {
+                if (!esStaff(member)) {
+                    return interaction.reply({ content: '❌ Solo el Staff puede utilizar este comando.', ephemeral: true });
+                }
+
+                const objetivo = options.getUser('usuario', true);
+                const tipoSolicitado = options.getString('tipo', true);
+                const detallesPPP = {
+                    soporte: { nombre: 'soporte', emoji: '🎫', titulo: 'Ticket de SOPORTE', color: 0xE74C3C },
+                    pregunta: { nombre: 'pregunta', emoji: '❓', titulo: 'Ticket de PREGUNTA', color: 0x3498DB },
+                    ayuda: { nombre: 'ayuda', emoji: '⚠️', titulo: 'Ticket de AYUDA', color: 0x2ECC71 },
+                    reportar: { nombre: 'reportar', emoji: '🚨', titulo: 'Ticket de REPORTE', color: 0x95A5A6 }
+                };
+                const infoPPP = detallesPPP[tipoSolicitado];
+                if (!infoPPP) return interaction.reply({ content: '❌ Tipo de ticket no válido.', ephemeral: true });
+
+                await interaction.deferReply({ ephemeral: true });
+                try {
+                    const nombreCanal = 'ticket-' + infoPPP.nombre + '-' + contadorSoporte++;
+                    const permissionOverwrites = [
+                        { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+                        { id: objetivo.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles] },
+                        { id: ROLE_MIDDLEMAN_ID, deny: [PermissionFlagsBits.ViewChannel] }
+                    ];
+                    ROLES_SOPORTE_IDS.forEach(rolId => permissionOverwrites.push({
+                        id: rolId,
+                        allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles]
+                    }));
+
+                    const ticketChannel = await guild.channels.create({
+                        name: nombreCanal,
+                        type: 0,
+                        permissionOverwrites
+                    });
+                    ticketsBD.set(ticketChannel.id, {
+                        tipo: infoPPP.nombre,
+                        creador: objetivo,
+                        reclamadoPor: null,
+                        fechaApertura: new Date(),
+                        resenaHecha: true,
+                        abiertoPor: user
+                    });
+
+                    const filaBotonesTicket = new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setCustomId('btn_reclamar').setLabel('Reclamar Ticket').setEmoji('📜').setStyle(BTN_STYLE.SECONDARY),
+                        new ButtonBuilder().setCustomId('btn_cerrar').setLabel('Cerrar Ticket').setEmoji('🔒').setStyle(BTN_STYLE.DANGER)
+                    );
+                    const embedBienvenida = new EmbedBuilder()
+                        .setTitle(infoPPP.emoji + ' ' + infoPPP.titulo)
+                        .setColor(0xB30609)
+                        .setDescription('<@' + objetivo.id + '> abrió un ticket para **' + infoPPP.nombre + '**. Un miembro del staff te atenderá en breve.')
+                        .setFooter({ text: 'Sistema de Soporte' })
+                        .setTimestamp();
+                    const mencionesRoles = ROLES_SOPORTE_IDS.map(id => '<@&' + id + '>').join(' ');
+                    await ticketChannel.send({
+                        content: '<@' + objetivo.id + '> ' + mencionesRoles,
+                        embeds: [embedBienvenida],
+                        components: [filaBotonesTicket]
+                    });
+                    return interaction.editReply({ content: '✅ Ticket de ' + infoPPP.nombre + ' creado en: <#' + ticketChannel.id + '>' });
+                } catch (error) {
+                    console.error('Error en /ppp:', error);
+                    return interaction.editReply({ content: '❌ No se pudo crear el ticket. Revisa los permisos del bot y los registros.' });
+                }
+            }
     
             if (['panel_postulaciones', 'añadir_rangos', 'eliminar_rangos', 'postulaciones_activas', 'clear_postulaciones_activas'].includes(commandName)) {
                 if (!guild) return interaction.reply({ content: 'Este comando solo se puede usar en un servidor.', ephemeral: true });
