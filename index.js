@@ -1538,8 +1538,9 @@ require('dotenv').config();
         if (min % 60 === 0) return `${min / 60} hora(s)`;
         return `${min} minuto(s)`;
     }
+    const ROLES_MODERACION_AUTORIZADOS = ['1499606642898112612', '1499597074642243686'];
     function tienePermisoModeracion(member) {
-        return esStaff(member);
+        return ROLES_MODERACION_AUTORIZADOS.some(id => member?.roles?.cache?.has(id));
     }
     function jerarquiaPermite(actor, objetivo, botMember) {
         if (!actor || !objetivo || !botMember) return false;
@@ -1575,7 +1576,7 @@ require('dotenv').config();
         try {
             const canal = await guild.channels.fetch(CANAL_LOGS_ID).catch(() => null);
             if (canal && canal.isTextBased()) {
-                await canal.send({ content: `🛡️ ${accion}`, embeds: [embedCaso(caso)], allowedMentions: { parse: [] } });
+                await canal.send({ content: accion, embeds: [embedCaso(caso)], allowedMentions: { parse: [] } });
             }
         } catch (error) { console.error('No se pudo enviar el log de moderación:', error.message); }
     }
@@ -1677,6 +1678,7 @@ require('dotenv').config();
             return sent;
         };
         if (!guild) return responder({ content: 'Este comando solo se puede usar dentro de un servidor.', ephemeral: esSlash });
+        if (!tienePermisoModeracion(member)) return responder({ content: 'No tienes permiso para usar los comandos de moderación.', ephemeral: esSlash });
         if (nombre === 'comandos') {
             const sub = datos.subcomando;
             if (sub === 'staff') {
@@ -1685,7 +1687,6 @@ require('dotenv').config();
             }
             return responder({ embeds: [new EmbedBuilder().setTitle('Comandos generales').setDescription('`/reglas` — consultar reglas\n`/Value_brainrot` — consultar precios de Brainrots\n`/spin` — ruleta del perdón\n`/reseñas` — consultar reseñas cuando corresponda\n`/comandos general` — mostrar esta ayuda').setImage(GIF_COMANDOS)], ephemeral: esSlash });
         }
-        if (!tienePermisoModeracion(member)) return responder({ content: '❌ No tienes permisos para usar comandos de moderación.', ephemeral: esSlash });
         const motivo = datos.motivo;
         if (['advertir','sancion','kick','ban','timeout'].includes(nombre) && !validarMotivo(motivo)) return responder({ content: '❌ El motivo es obligatorio y debe tener entre 3 y 1000 caracteres.', ephemeral: esSlash });
         if (nombre === 'advertir') {
@@ -1705,7 +1706,7 @@ require('dotenv').config();
                 } catch (e) { return responder({ content: `❌ ${e.message}`, ephemeral: esSlash }); }
             }
             const token = crypto.randomUUID();
-            const embed = new EmbedBuilder().setTitle('Confirmar sanción').setColor(0xB30609).setDescription(`**Usuario:** <@${datos.usuario.id}>\n**Motivo:** ${motivo.trim()}\n**Duración:** ${duracionLegible(ms)}\n\nSi supera 28 días, se aplicará un ban temporal que el bot intentará retirar al vencer.\nEsta operación expira en 60 segundos.`);
+            const embed = new EmbedBuilder().setTitle('Confirmar sanción').setColor(0xB30609).setDescription(`**Usuario:** <@${datos.usuario.id}>\n**Motivo:** ${motivo.trim()}\n**Duración:** ${duracionLegible(ms)}`);
             confirmacionesModeracion.set(token, { actorId: user.id, guildId: guild.id, usuarioId: datos.usuario.id, tipo: 'sancion', motivo: motivo.trim(), duracionMs: ms, expira: Date.now()+60000, usado: false });
             const fila = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setCustomId(`modconfirm:${token}`).setLabel('Confirmar').setStyle(BTN_STYLE.DANGER),
@@ -1720,7 +1721,7 @@ require('dotenv').config();
                 new ButtonBuilder().setCustomId(`modconfirm:${token}`).setLabel('Confirmar').setStyle(BTN_STYLE.DANGER),
                 new ButtonBuilder().setCustomId(`modcancel:${token}`).setLabel('Cancelar').setStyle(BTN_STYLE.SECONDARY)
             );
-            return responder({ embeds: [new EmbedBuilder().setTitle('Confirmar ban').setColor(0xB30609).setDescription(`**Usuario:** <@${datos.usuario.id}>\n**Motivo:** ${motivo.trim()}\n**Duración:** Permanente\n\nEsta operación expira en 60 segundos.`)], components: [fila], ephemeral: esSlash });
+            return responder({ embeds: [new EmbedBuilder().setTitle('Confirmar ban').setColor(0xB30609).setDescription(`**Usuario:** <@${datos.usuario.id}>\n**Motivo:** ${motivo.trim()}\n**Duración:** Permanente`)], components: [fila], ephemeral: esSlash });
         }
         if (nombre === 'kick') {
             try {
@@ -4040,7 +4041,7 @@ require('dotenv').config();
                     content: `**Código iniciado por <@${codigo.creadorId}>**\n-# **Cómo jugar:** espera a que se envíen todas las partes y responde con el código completo, todo junto y sin espacios. ¡La primera persona en acertar gana!`,
                     allowedMentions: { users: [codigo.creadorId] }
                 });
-                await canalCodigo.send('**El código es...**');
+                await canalCodigo.send('# El código es...');
                 await new Promise(resolve => setTimeout(resolve, 3000));
                 await iniciarCodigo(codigo);
                 return;
@@ -4276,6 +4277,8 @@ require('dotenv').config();
             }
     
             if (customId.startsWith('modconfirm:') || customId.startsWith('modcancel:')) {
+                const actorActual = await guild.members.fetch(interaction.user.id).catch(() => null);
+                if (!tienePermisoModeracion(actorActual)) return interaction.reply({ content: 'No tienes permiso para gestionar sanciones.', ephemeral: true });
                 const token = customId.split(':')[1];
                 const pending = confirmacionesModeracion.get(token);
                 if (!pending) return interaction.reply({ content: 'Esta confirmación ya no existe o expiró.', ephemeral: true });
@@ -4290,14 +4293,14 @@ require('dotenv').config();
                 }
                 pending.usado = true;
                 confirmacionesModeracion.delete(token);
-                await interaction.update({ content: '⏳ Ejecutando la acción confirmada…', components: [] });
+                await interaction.update({ content: 'Aplicando sanción...', components: [] });
                 try {
                     const actor = await guild.members.fetch(pending.actorId);
                     const targetUser = await client.users.fetch(pending.usuarioId);
                     const caso = await aplicarCasoModeracion(guild, actor, targetUser, pending.tipo, pending.motivo, pending.duracionMs);
-                    return interaction.followUp({ content: `✅ Acción aplicada a <@${pending.usuarioId}>. Caso **${caso.id}**.`, ephemeral: true });
+                    return interaction.followUp({ content: `Sanción aplicada a <@${pending.usuarioId}>. Caso **${caso.id}**.`, ephemeral: true });
                 } catch (error) {
-                    return interaction.followUp({ content: `❌ No se pudo aplicar la acción: ${error.message}`, ephemeral: true });
+                    return interaction.followUp({ content: `No se pudo aplicar la sanción: ${error.message}`, ephemeral: true });
                 }
             }
     
