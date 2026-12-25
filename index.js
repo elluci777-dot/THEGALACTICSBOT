@@ -2699,6 +2699,10 @@ require('dotenv').config();
                         options: [
                             { name: 'cantidad_palabras', description: 'Cantidad de partes del código (1 a 100)', type: ApplicationCommandOptionType.Integer, required: true, min_value: 1, max_value: 100 }
                         ]
+                    }, {
+                        type: ApplicationCommandOptionType.Subcommand,
+                        name: 'codigo_auto',
+                        description: 'Crear un código automáticamente desde sus partes'
                     }]},
                 {
                     name: 'delete',
@@ -2760,6 +2764,25 @@ require('dotenv').config();
                     components: [fila],
                     ephemeral: true
                 });
+            }
+
+            if (commandName === 'crear' && interaction.options.getSubcommand() === 'codigo_auto') {
+                if (!interaction.guild || !interaction.channel?.isTextBased()) {
+                    return interaction.reply({ content: 'Usa este comando dentro de un canal de texto del servidor.', ephemeral: true });
+                }
+                const modal = new ModalBuilder()
+                    .setCustomId('codigo:auto:modal')
+                    .setTitle('Crear código automáticamente')
+                    .addComponents(new ActionRowBuilder().addComponents(
+                        new TextInputBuilder()
+                            .setCustomId('partes')
+                            .setLabel('Escribe PARTE 1:, PARTE 2:, etc.')
+                            .setStyle(TextInputStyle.Paragraph)
+                            .setPlaceholder('PARTE 1:\nPrimera parte\n\nPARTE 2:\nSegunda parte')
+                            .setRequired(true)
+                            .setMaxLength(4000)
+                    ));
+                return interaction.showModal(modal);
             }
 
             if (commandName === 'crear' && interaction.options.getSubcommand() === 'codigo') {
@@ -3893,6 +3916,49 @@ require('dotenv').config();
             }
         }
     
+        if (interaction.isModalSubmit() && interaction.customId === 'codigo:auto:modal') {
+            if (!interaction.guild || !interaction.channel?.isTextBased()) {
+                return interaction.reply({ content: 'Usa este comando dentro de un canal de texto del servidor.', ephemeral: true });
+            }
+            const texto = interaction.fields.getTextInputValue('partes').trim();
+            const coincidencias = [...texto.matchAll(/^\\s*PARTE\\s*\\d+\\s*:\\s*([\\s\\S]*?)(?=^\\s*PARTE\\s*\\d+\\s*:|$)/gim)];
+            const partes = coincidencias.map(m => m[1].trim()).filter(Boolean);
+            if (!partes.length) {
+                return interaction.reply({ content: 'No detecté partes. Usa el formato PARTE 1:, PARTE 2:, PARTE 3:, etc.', ephemeral: true });
+            }
+            if (coincidencias.length !== partes.length) {
+                return interaction.reply({ content: 'Hay una parte vacía. Completa todas las partes antes de continuar.', ephemeral: true });
+            }
+            const canalDestino = interaction.channel;
+            const codigoActivo = codigos.find(c => c.guildId === interaction.guildId && c.canalId === canalDestino.id && c.estado === 'activo');
+            if (codigoActivo) {
+                return interaction.reply({ content: 'Ya hay un código en curso en este canal. Espera a que termine antes de crear otro.', ephemeral: true });
+            }
+            const pendientesAntiguos = codigos.filter(c => c.guildId === interaction.guildId && c.canalId === canalDestino.id && c.estado === 'pendiente');
+            if (pendientesAntiguos.length) {
+                const idsPendientes = new Set(pendientesAntiguos.map(c => c.id));
+                codigos = codigos.filter(c => !idsPendientes.has(c.id));
+            }
+            const codigo = {
+                id: require('crypto').randomUUID().slice(0, 10),
+                guildId: interaction.guildId,
+                canalId: canalDestino.id,
+                creadorId: interaction.user.id,
+                palabras: partes,
+                estado: 'pendiente',
+                creado: Date.now(),
+                indice: 0,
+                mensajesBot: []
+            };
+            codigos.push(codigo);
+            guardarCodigos();
+            return interaction.reply({
+                embeds: [embedCodigo(codigo)],
+                components: componentesEditorCodigo(codigo),
+                ephemeral: true
+            });
+        }
+
         if (interaction.isModalSubmit() && interaction.customId.startsWith('codigo:modal:')) {
             const [, , codigoId, indiceTexto] = interaction.customId.split(':');
             const codigo = codigos.find(c => c.id === codigoId);
