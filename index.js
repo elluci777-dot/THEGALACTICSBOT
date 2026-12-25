@@ -2776,9 +2776,9 @@ require('dotenv').config();
                     .addComponents(new ActionRowBuilder().addComponents(
                         new TextInputBuilder()
                             .setCustomId('partes')
-                            .setLabel('Escribe PARTE 1:, PARTE 2:, etc.')
+                            .setLabel('Escribe una palabra por línea (máximo 100)')
                             .setStyle(TextInputStyle.Paragraph)
-                            .setPlaceholder('PARTE 1:\nPrimera parte\n\nPARTE 2:\nSegunda parte')
+                            .setPlaceholder('GABITO\nPERKIN\nNETO\n...')
                             .setRequired(true)
                             .setMaxLength(4000)
                     ));
@@ -3920,14 +3920,17 @@ require('dotenv').config();
             if (!interaction.guild || !interaction.channel?.isTextBased()) {
                 return interaction.reply({ content: 'Usa este comando dentro de un canal de texto del servidor.', ephemeral: true });
             }
-            const texto = interaction.fields.getTextInputValue('partes').trim();
-            const coincidencias = [...texto.matchAll(/^\\s*PARTE\\s*\\d+\\s*:\\s*([\\s\\S]*?)(?=^\\s*PARTE\\s*\\d+\\s*:|$)/gim)];
-            const partes = coincidencias.map(m => m[1].trim()).filter(Boolean);
+            const texto = interaction.fields.getTextInputValue('partes');
+            // Cada línea no vacía representa una palabra/parte del código.
+            const partes = texto.split(/\\r?\\n/).map(linea => linea.trim()).filter(Boolean);
             if (!partes.length) {
-                return interaction.reply({ content: 'No detecté partes. Usa el formato PARTE 1:, PARTE 2:, PARTE 3:, etc.', ephemeral: true });
+                return interaction.reply({ content: 'No detecté palabras. Escribe una palabra en cada línea.', ephemeral: true });
             }
-            if (coincidencias.length !== partes.length) {
-                return interaction.reply({ content: 'Hay una parte vacía. Completa todas las partes antes de continuar.', ephemeral: true });
+            if (partes.length > 100) {
+                return interaction.reply({ content: 'El máximo es de 100 palabras, una por línea.', ephemeral: true });
+            }
+            if (partes.some(palabra => /\\s/.test(palabra))) {
+                return interaction.reply({ content: 'Cada línea debe contener una sola palabra, sin espacios.', ephemeral: true });
             }
             const canalDestino = interaction.channel;
             const codigoActivo = codigos.find(c => c.guildId === interaction.guildId && c.canalId === canalDestino.id && c.estado === 'activo');
