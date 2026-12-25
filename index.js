@@ -145,15 +145,24 @@ require('dotenv').config();
     }
 
     function componentesEditorCodigo(codigo) {
-        const menu = new StringSelectMenuBuilder()
-            .setCustomId(`codigo:parte:${codigo.id}`)
-            .setPlaceholder('Selecciona una parte para editar')
-            .addOptions(codigo.palabras.map((palabra, i) => ({
-                label: `Parte ${i + 1}`,
-                description: palabra ? 'Completada • Pulsa para editar' : 'Pendiente de completar',
-                value: String(i + 1),
-            })));
-        const filas = [new ActionRowBuilder().addComponents(menu)];
+        const filas = [];
+        // Discord permite hasta 25 opciones por menú; se divide el editor en páginas.
+        for (let inicio = 0; inicio < codigo.palabras.length; inicio += 25) {
+            const pagina = Math.floor(inicio / 25) + 1;
+            const opciones = codigo.palabras.slice(inicio, inicio + 25).map((palabra, offset) => {
+                const indice = inicio + offset;
+                return {
+                    label: `Parte ${indice + 1}`,
+                    description: palabra ? 'Completada • Pulsa para editar' : 'Pendiente de completar',
+                    value: String(indice + 1),
+                };
+            });
+            const menu = new StringSelectMenuBuilder()
+                .setCustomId(`codigo:parte:${codigo.id}:${pagina}`)
+                .setPlaceholder(`Selecciona una parte (grupo ${pagina})`)
+                .addOptions(opciones);
+            filas.push(new ActionRowBuilder().addComponents(menu));
+        }
         const completo = codigo.palabras.every(p => String(p || '').trim());
         if (completo) {
             filas.push(new ActionRowBuilder().addComponents(
@@ -2688,7 +2697,7 @@ require('dotenv').config();
                         name: 'codigo',
                         description: 'Crear un código que se revela palabra por palabra',
                         options: [
-                            { name: 'cantidad_palabras', description: 'Cantidad de partes del código (1 a 10)', type: ApplicationCommandOptionType.Integer, required: true, min_value: 1, max_value: 10 }
+                            { name: 'cantidad_palabras', description: 'Cantidad de partes del código (1 a 100)', type: ApplicationCommandOptionType.Integer, required: true, min_value: 1, max_value: 100 }
                         ]
                     }]},
                 {
