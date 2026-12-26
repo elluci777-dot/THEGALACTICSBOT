@@ -3922,14 +3922,14 @@ require('dotenv').config();
             }
             const texto = interaction.fields.getTextInputValue('partes');
             // Cada línea no vacía representa una palabra/parte del código.
-            const partes = texto.split(/\\r?\\n/).map(linea => linea.trim()).filter(Boolean);
+            const partes = texto.split(/\r?\n/).map(linea => linea.trim()).filter(Boolean);
             if (!partes.length) {
                 return interaction.reply({ content: 'No detecté palabras. Escribe una palabra en cada línea.', ephemeral: true });
             }
             if (partes.length > 100) {
                 return interaction.reply({ content: 'El máximo es de 100 palabras, una por línea.', ephemeral: true });
             }
-            if (partes.some(palabra => /\\s/.test(palabra))) {
+            if (partes.some(palabra => /\s/.test(palabra))) {
                 return interaction.reply({ content: 'Cada línea debe contener una sola palabra, sin espacios.', ephemeral: true });
             }
             const canalDestino = interaction.channel;
@@ -3969,7 +3969,7 @@ require('dotenv').config();
             if (interaction.user.id !== codigo.creadorId) return interaction.reply({ content: 'Este panel no te pertenece.', ephemeral: true });
             const indice = Number(indiceTexto);
             const palabra = interaction.fields.getTextInputValue('palabra').trim();
-            if (!palabra || /\\s/.test(palabra)) return interaction.reply({ content: 'Escribe una sola palabra, sin espacios.', ephemeral: true });
+            if (!palabra || /\s/.test(palabra)) return interaction.reply({ content: 'Escribe una sola palabra, sin espacios.', ephemeral: true });
             codigo.palabras[indice] = palabra;
             guardarCodigos();
             return interaction.update({
